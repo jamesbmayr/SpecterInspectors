@@ -284,6 +284,7 @@
 		module.exports.locateIP = locateIP
 		function locateIP(id, ip) {
 			try {
+				return // ???
 				if (ip && ip.length >= 7) {
 					var apiRequest = http.request({
 						method: "POST",
