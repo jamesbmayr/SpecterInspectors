@@ -2,7 +2,6 @@
 	var http     = require("http")
 	var fs       = require("fs")
 	var mongo    = require("mongodb").MongoClient
-	var database = "mongodb://" + getEnvironment("database_username") + ":" + getEnvironment("database_password") + getEnvironment("database_url")
 	module.exports = {}
 	var game     = require("../game/logic")
 
@@ -457,15 +456,17 @@
 				var sort = options["$sort"] || {created: -1}
 				var limit = options["$limit"] || 100
 
+			var database = "mongodb://" + getEnvironment("database_username") + ":" + getEnvironment("database_password") + getEnvironment("database_url")
 			mongo.connect(database, { useNewUrlParser: true }, function(error, client) {
-				var db = client.db("specterinspectors")
 				if (error) {
 					logError(error)
 					callback(null)
+					return
 				}
+				var db = client.db("specterinspectors")
 
 			//aggregate with $match and $sample
-				else if (sample) {
+				if (sample) {
 					// logMessage("aggregate: " + collection + ": " + JSON.stringify([{$match: query}, {$sample: sample}]))
 					db.collection(collection).aggregate([{$match: query}, {$sample: sample}]).sort(sort).limit(limit).maxTimeMS(1000).toArray(function (error, resultArray) {
 						if (error) {
@@ -550,15 +551,17 @@
 				var sort = options["$sort"] || {created: -1}
 				var limit = options["$limit"] || 100
 
+			var database = "mongodb://" + getEnvironment("database_username") + ":" + getEnvironment("database_password") + getEnvironment("database_url")
 			mongo.connect(database, { useNewUrlParser: true }, function(error, client) {
-				var db = client.db("specterinspectors")
 				if (error) {
 					logError(error)
 					callback(null)
+					return
 				}
+				var db = client.db("specterinspectors")
 
 			//insert
-				else if ((filter === null) && (data !== null)) {
+				if ((filter === null) && (data !== null)) {
 					// logMessage("insert: " + collection + ":\n" + JSON.stringify(data))
 					db.collection(collection).insert(data, function (error, result) {
 						if (error) {
